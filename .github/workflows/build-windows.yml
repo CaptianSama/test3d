@@ -20,35 +20,61 @@ jobs:
         with:
           python-version: '3.x'
 
-      - name: Set CMake linker flags for HarfBuzz on Windows
+      - name: Set Windows system libraries for linker
+        shell: pwsh
         run: |
-          echo "CMAKE_SHARED_LINKER_FLAGS=/DEFAULTLIB:Rpcrt4.lib /DEFAULTLIB:Usp10.lib /DEFAULTLIB:Gdi32.lib" >> $env:GITHUB_ENV
-          echo "CMAKE_EXE_LINKER_FLAGS=/DEFAULTLIB:Rpcrt4.lib /DEFAULTLIB:Usp10.lib /DEFAULTLIB:Gdi32.lib" >> $env:GITHUB_ENV
+          $flags = "/DEFAULTLIB:Rpcrt4.lib /DEFAULTLIB:Usp10.lib /DEFAULTLIB:Gdi32.lib"
+          "CMAKE_SHARED_LINKER_FLAGS=$flags" >> $env:GITHUB_ENV
+          "CMAKE_EXE_LINKER_FLAGS=$flags" >> $env:GITHUB_ENV
+          "LINK=$flags" >> $env:GITHUB_ENV
+          "_LINK_=$flags" >> $env:GITHUB_ENV
+
+      - name: Cache Conan packages
+        uses: actions/cache@v4
+        with:
+          path: C:\Users\runneradmin\.conan2
+          key: conan-win2022-msvc194-cpp23-${{ hashFiles('conanfile.py') }}
+          restore-keys: |
+            conan-win2022-msvc194-cpp23-
 
       - name: Install Conan
-        run: pip install conan
-
-      - name: Detect Conan profile
-        run: conan profile detect
+        shell: pwsh
+        run: |
+          pip install conan
+          conan profile detect --force
 
       - name: Install dependencies
-        run: >
-          conan install . --output-folder=conan-build --build=missing
-          -s build_type=Release -s arch=x86_64
-          -s compiler=msvc -s compiler.version=194
-          -s compiler.runtime=dynamic
-          -s compiler.cppstd=23
-          -o with_ffmpeg=False
-          -c tools.cmake.cmaketoolchain:generator="Visual Studio 17 2022"
+        shell: pwsh
+        run: |
+          conan install . --output-folder=conan-build --build=missing `
+            -s build_type=Release `
+            -s arch=x86_64 `
+            -s compiler=msvc `
+            -s compiler.version=194 `
+            -s compiler.runtime=dynamic `
+            -s compiler.cppstd=23 `
+            -o "&:with_ffmpeg=False" `
+            -c "tools.build:sharedlinkflags=['/DEFAULTLIB:Rpcrt4.lib','/DEFAULTLIB:Usp10.lib','/DEFAULTLIB:Gdi32.lib']" `
+            -c "tools.build:exelinkflags=['/DEFAULTLIB:Rpcrt4.lib','/DEFAULTLIB:Usp10.lib','/DEFAULTLIB:Gdi32.lib']" `
+            -c tools.cmake.cmaketoolchain:generator="Visual Studio 17 2022"
 
       - name: Configure CMake
-        run: cmake --preset conan-release
+        shell: pwsh
+        run: |
+          $tc = "conan-build\conan_toolchain.cmake"
+          if (-not (Test-Path $tc)) { throw "conan_toolchain.cmake not found" }
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_TOOLCHAIN_FILE="$tc" -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build --preset conan-release
+        shell: pwsh
+        run: |
+          cmake --build build --config Release
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: VCMI-3D-Windows
-          path: conan-build/
+          if-no-files-found: warn
+          path: |
+            build/
+            conan-build/
