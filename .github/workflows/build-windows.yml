@@ -20,6 +20,11 @@ jobs:
         with:
           python-version: '3.x'
 
+      - name: Set CMake linker flags for HarfBuzz on Windows
+        run: |
+          echo "CMAKE_SHARED_LINKER_FLAGS=/DEFAULTLIB:Rpcrt4.lib /DEFAULTLIB:Usp10.lib /DEFAULTLIB:Gdi32.lib" >> $env:GITHUB_ENV
+          echo "CMAKE_EXE_LINKER_FLAGS=/DEFAULTLIB:Rpcrt4.lib /DEFAULTLIB:Usp10.lib /DEFAULTLIB:Gdi32.lib" >> $env:GITHUB_ENV
+
       - name: Install Conan
         run: pip install conan
 
