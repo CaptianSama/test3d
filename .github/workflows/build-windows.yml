@@ -33,13 +33,14 @@ jobs:
           -s compiler=msvc -s compiler.version=194
           -s compiler.runtime=dynamic
           -s compiler.cppstd=23
+          -o with_ffmpeg=False
           -c tools.cmake.cmaketoolchain:generator="Visual Studio 17 2022"
 
       - name: Configure CMake
         run: cmake --preset conan-release
 
       - name: Build
-        run: cmake --build conan-build --config Release
+        run: cmake --build --preset conan-release
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
