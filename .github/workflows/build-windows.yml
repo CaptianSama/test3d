@@ -81,6 +81,9 @@ jobs:
         env:
           PULL_REQUEST: ${{ github.event.pull_request.number }}
 
+      - name: Install ccache
+        run: choco install ccache -y --no-progress
+
       - name: Configure
         run: cmake --preset windows-msvc-ninja-release
 
