@@ -32,6 +32,7 @@ jobs:
           -s build_type=Release -s arch=x86_64
           -s compiler=msvc -s compiler.version=193
           -s compiler.runtime=dynamic
+          -s compiler.cppstd=23
           -c tools.cmake.cmaketoolchain:generator="Visual Studio 17 2022"
 
       - name: Configure CMake
