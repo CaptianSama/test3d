@@ -5,7 +5,7 @@ on:
 
 jobs:
   build:
-    runs-on: windows-2022   # 关键：固定到包含 VS 2022 的镜像
+    runs-on: windows-2022
 
     steps:
       - name: Checkout Heroes3D 3d-graphics
@@ -30,7 +30,7 @@ jobs:
         run: >
           conan install . --output-folder=conan-build --build=missing
           -s build_type=Release -s arch=x86_64
-          -s compiler=msvc -s compiler.version=193
+          -s compiler=msvc -s compiler.version=194
           -s compiler.runtime=dynamic
           -s compiler.cppstd=23
           -c tools.cmake.cmaketoolchain:generator="Visual Studio 17 2022"
