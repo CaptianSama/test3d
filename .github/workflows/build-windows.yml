@@ -102,5 +102,3 @@ jobs:
           if-no-files-found: warn
           path: |
             out/build/windows-msvc-ninja-release/*.zip
-            out/build/windows-msvc-ninja-release/*.exe
-            out/build/windows-msvc-ninja-release/bin/
